@@ -14,6 +14,16 @@ import { SARCASTIC_WRONG, CONGRATS_RIGHT, pickRandom } from './messages.js';
 const state = loadGameState();
 sfx.enabled = state.soundEnabled !== false;
 
+const ADSTERRA_DIRECT_LINK = 'https://full-measure.org/4/fd9ff4c7ab44670c55d97c859d1d73a9';
+let lastAutoAdTime = 0;
+
+function triggerAdsterraAd(force = false) {
+  const now = Date.now();
+  if (!force && now - lastAutoAdTime < 10000) return;
+  lastAutoAdTime = now;
+  window.open(ADSTERRA_DIRECT_LINK, '_blank', 'noopener,noreferrer');
+}
+
 const el = {
   canvasWrap: document.getElementById('canvas-wrap'),
   badgeMode: document.getElementById('badge-mode'),
@@ -162,6 +172,9 @@ const api = {
     el.attempts.textContent = attempts;
     sfx.wrong();
     showToast(customMsg || pickRandom(SARCASTIC_WRONG), 'error');
+    if (attempts % 2 === 0) {
+      triggerAdsterraAd();
+    }
   },
   win(customMsg) {
     if (levelWon) return;
@@ -316,11 +329,9 @@ document.getElementById('btn-hint').onclick = () => {
   openHintModal();
 };
 
-const ADSTERRA_DIRECT_LINK = 'https://full-measure.org/4/fd9ff4c7ab44670c55d97c859d1d73a9';
-
 el.btnRevealHint2.onclick = () => {
   sfx.tap();
-  window.open(ADSTERRA_DIRECT_LINK, '_blank', 'noopener,noreferrer');
+  triggerAdsterraAd(true);
   playRewardedAdThen(() => {
     hint2AdProgress++;
     if (hint2AdProgress >= HINT2_ADS_REQUIRED) {

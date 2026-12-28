@@ -939,7 +939,7 @@ export const LEVELS = [
           if (word === 'نور' && target === crystal) {
             crystal.scale.setScalar(2.0);
             crystal.material.color.set('#facc15');
-            api.win('أسطورة الألغاز! خلّصت الـ 20 مرحلة بالكامل 👑');
+            api.win('رائع! بس دي لسه البداية… استعد للجحيم الحقيقي!');
             return true;
           }
           api.wrong('اسحب كلمة «نور» على البلورة اللي ورا المسلة!');
@@ -947,6 +947,337 @@ export const LEVELS = [
         },
         onUpdate(_, t) {
           crystal.rotation.y = t * 2.2;
+        },
+      };
+    },
+  },
+
+  // 21. Tiny screw underneath the floor pedestal
+  {
+    id: 21,
+    title: 'تحت السجادة',
+    question: 'أين يخفي البرج الزرّ الأصغر في اللعبة؟',
+    hint1: 'كل الجوانب الأربعة فاضية.',
+    hint2: 'ارفع الكاميرا من تحت الأرضية تمامًا لتضغط على النقطة الذهبية أسفل القاعدة!',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.6, 8.2], [0, 1.3, 0]);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 3.2), mat('#cbd5e1', 0.8));
+      base.position.set(0, 1.0, 0);
+      engine.levelGroup.add(base);
+
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 2.2, 20), mat('#334155', 0.6));
+      tower.position.set(0, 2.2, 0);
+      engine.levelGroup.add(tower);
+
+      const secret = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), mat('#facc15', 0.15, 0.85));
+      secret.position.set(0.6, 0.8, -0.5);
+      engine.levelGroup.add(secret);
+
+      return {
+        clickables: [tower, base, secret],
+        onTap(obj) {
+          if (obj === secret) api.win('مستحيل! بصّيت تحت القاعدة ولقيتها.');
+          else api.wrong('فوق مفيش حاجة… دوّر تحت الأرض!');
+        },
+      };
+    },
+  },
+
+  // 22. Spot the microscopic size difference among 4 spheres
+  {
+    id: 22,
+    title: 'الفرق بالمليمتر',
+    question: 'كرة واحدة فقط أكبر من الباقي بجزء صغير جدًا… اكتشفها!',
+    hint1: 'بالعين المجردة يبدون متطابقين.',
+    hint2: 'قرّب الكاميرا جدًا من كل كرة — الكرة الخلفية اليسرى أكبر قليلًا.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.2, 8.4], [0, 0.9, 0]);
+      engine.addFloor(7.5, '#fef3c7');
+      const coords = [[-1.7, -1.2], [1.7, -1.2], [-1.7, 1.2], [1.7, 1.2]];
+      const targetIdx = 0;
+      const balls = coords.map(([x, z], i) => {
+        const r = i === targetIdx ? 0.61 : 0.54;
+        const b = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 22), mat('#e11d48', 0.35));
+        b.position.set(x, r, z);
+        b.castShadow = true;
+        engine.levelGroup.add(b);
+        return b;
+      });
+      return {
+        clickables: balls,
+        onTap(obj) {
+          if (obj === balls[targetIdx]) api.win('عينك ميكروسكوب! فعلاً هي الأكبر.');
+          else api.wrong('لا دي صغيرة زي التانيين… قرّب أكتر!');
+        },
+      };
+    },
+  },
+
+  // 23. Fast double-speed timing gate
+  {
+    id: 23,
+    title: 'سرعة البرق',
+    question: 'أوقف النيزك في منتصف الحلقة الذهبية!',
+    hint1: 'السرعة هنا مضاعفة.',
+    hint2: 'اضغط فور أن يصبح النيزك أخضر اللون.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.1, 8.0], [0, 1.2, 0]);
+      engine.addFloor(7.5, '#0f172a');
+      const gate = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.09, 14, 28), mat('#facc15', 0.2, 0.8));
+      gate.position.set(0, 1.3, 0);
+      gate.rotation.y = Math.PI / 2;
+      engine.levelGroup.add(gate);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), mat('#ef4444', 0.25));
+      ball.position.set(-3, 1.3, 0);
+      engine.levelGroup.add(ball);
+      return {
+        clickables: [ball, gate],
+        onTap() {
+          if (Math.abs(ball.position.x) < 0.5) api.win('رد فعلك خارق!');
+          else api.wrong('بطيء شوية! حاول تاني.');
+        },
+        onUpdate(_, t) {
+          ball.position.x = Math.sin(t * 4.4) * 3.1;
+          ball.material.color.set(Math.abs(ball.position.x) < 0.5 ? '#22c55e' : '#ef4444');
+        },
+      };
+    },
+  },
+
+  // 24. Drag word [[مطر]] onto the dry desert block
+  {
+    id: 24,
+    title: 'أنقذ الصحراء',
+    question: 'الأرض عطشانة… أنزل عليها [[مطر]] لتنمو الشجرة!',
+    hint1: 'السماء فارغة لأن الحل في السؤال.',
+    hint2: 'اسحب كلمة [[مطر]] وأفلتها فوق المكعب الرملي.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.2, 7.6], [0, 0.9, 0]);
+      engine.addFloor(7.5, '#fde68a');
+      const sand = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 2.4), mat('#d97706', 0.9));
+      sand.position.set(0, 0.3, 0);
+      engine.levelGroup.add(sand);
+      const sprout = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 10), mat('#22c55e', 0.6));
+      sprout.position.set(0, 0.9, 0);
+      sprout.scale.setScalar(0.01);
+      engine.levelGroup.add(sprout);
+      return {
+        clickables: [sand],
+        dropTargets: [sand],
+        onTap() {
+          api.wrong('الضغط مش هيطلع زرع… محتاج مية!');
+        },
+        onWordDrop(word, target) {
+          if (word === 'مطر' && target === sand) {
+            sprout.scale.setScalar(1.3);
+            api.win('نورت الأرض! حلّ ذكي.');
+            return true;
+          }
+          api.wrong();
+          return false;
+        },
+      };
+    },
+  },
+
+  // 25. Shake the giant safe hard
+  {
+    id: 25,
+    title: 'افتح بالقوة!',
+    question: 'افتح الصندوق المصفّح… لا يوجد مفتاح هذه المرة!',
+    hint1: 'الضغط لن يحرّكه.',
+    hint2: 'اهزّ الصندوق يمينًا ويسارًا بقوة (اسحبه بسرعة جيئة وذهابًا) لفترة أطول.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.4, 7.8], [0, 1.2, 0]);
+      engine.addFloor(7.5, '#e2e8f0');
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.9, 1.9), mat('#334155', 0.3, 0.8));
+      box.position.set(0, 1.15, 0);
+      box.userData = { dragPlane: 'xz', lockY: 1.15 };
+      engine.levelGroup.add(box);
+      let done = false;
+      return {
+        draggables: [box],
+        clickables: [box],
+        onTap() {
+          if (!done) api.wrong('الحديد ده ما يتفتحش بالضغط… هزّه جامد!');
+        },
+        onShake(obj, score) {
+          if (obj === box && score > 300 && !done) {
+            done = true;
+            box.rotation.z = 0.5;
+            api.win('قوّة وذكاء! فتحت الصندوق.');
+          }
+        },
+        onDragEnd() {
+          box.position.set(0, 1.15, 0);
+        },
+      };
+    },
+  },
+
+  // 26. Count the hidden rings (fake front stack)
+  {
+    id: 26,
+    title: 'خدعة الحلقات',
+    question: 'كم كرة ذهبية موجودة خلف الجدار؟',
+    hint1: 'لن ترى شيئًا من الأمام.',
+    hint2: 'لفّ الكاميرا خلف الجدار وعدّ الكرات (3) ثم اضغط رقم 3.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.2, 8.6], [0, 1.2, 0]);
+      engine.addFloor(7.5, '#f1f5f9');
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.2, 0.45), mat('#475569', 0.8));
+      wall.position.set(0, 1.1, 0);
+      engine.levelGroup.add(wall);
+      [-1.3, 0, 1.3].forEach((x) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), mat('#facc15', 0.2, 0.8));
+        s.position.set(x, 0.45, -1.1);
+        engine.levelGroup.add(s);
+      });
+      const pads = [2, 3, 4].map((n, i) => {
+        const tex = createTextTexture(String(n), { bg: '#ffffff', color: '#0f172a', font: 'bold 72px Cairo, sans-serif' });
+        const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 1.1), new THREE.MeshStandardMaterial({ map: tex }));
+        p.position.set((i - 1) * 1.9, 0.3, 2.0);
+        p.userData.num = n;
+        engine.levelGroup.add(p);
+        return p;
+      });
+      return {
+        clickables: pads,
+        onTap(obj) {
+          if (obj.userData.num === 3) api.win('عدّيتهم صح! 3 كرات.');
+          else api.wrong('بتخمّن؟ لفّ الكاميرا ورا الجدار وعدّهم!');
+        },
+      };
+    },
+  },
+
+  // 27. Drag the black blocker to reveal a tiny green gem
+  {
+    id: 27,
+    title: 'أبعد الظل',
+    question: 'اضغط على الزمردة الخضراء المخفية!',
+    hint1: 'المكعب الأسود يخفيها بالكامل.',
+    hint2: 'اسحب المكعب الأسود بعيدًا وستظهر الزمردة الصغيرة تحته.',
+    setup(engine, api) {
+      engine.resetCamera([0, 4.0, 7.6], [0, 0.6, 0]);
+      engine.addFloor(7.5, '#dcfce7');
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 1.8), mat('#0f172a', 0.5));
+      cover.position.set(0, 0.6, 0);
+      cover.userData = { dragPlane: 'xz', lockY: 0.6 };
+      engine.levelGroup.add(cover);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), mat('#22c55e', 0.15, 0.7));
+      gem.position.set(0, 0.3, 0);
+      engine.levelGroup.add(gem);
+      return {
+        draggables: [cover],
+        clickables: [cover, gem],
+        onTap(obj) {
+          if (obj === gem) api.win('ممتاز! لقيت الزمردة.');
+          else api.wrong('ده مجرد غطاء أسود… اسحبه بعيد!');
+        },
+      };
+    },
+  },
+
+  // 28. Reverse rotation trap (4 spinning cubes)
+  {
+    id: 28,
+    title: 'الجاسوس بينهم',
+    question: 'بين 4 مكعبات، واحد فقط يدور بسرعة أكبر… أين هو؟',
+    hint1: 'راقب الحركة بهدوء ولا تتعجّل.',
+    hint2: 'المكعب الخلفي الأيمن يدور أسرع من البقية.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.2, 8.6], [0, 1.0, 0]);
+      engine.addFloor(7.5, '#f8fafc');
+      const coords = [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]];
+      const spyIdx = 1;
+      const items = coords.map(([x, z], i) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.05), mat('#f97316', 0.4));
+        c.position.set(x, 0.8, z);
+        engine.levelGroup.add(c);
+        return { mesh: c, speed: i === spyIdx ? 2.1 : 1.05 };
+      });
+      return {
+        clickables: items.map((i) => i.mesh),
+        onTap(obj) {
+          if (obj === items[spyIdx].mesh) api.win('كشفته! جاسوس محترف.');
+          else api.wrong('لا ده سرعته عادية… ركّز!');
+        },
+        onUpdate(dt) {
+          items.forEach((it) => {
+            it.mesh.rotation.y += dt * it.speed;
+          });
+        },
+      };
+    },
+  },
+
+  // 29. Merge 2 tiny spheres hidden on opposite sides
+  {
+    id: 29,
+    title: 'اللقاء المستحيل',
+    question: 'اجمع الكرتين المتناثرتين معًا لتوليد الطاقة!',
+    hint1: 'واحدة أمامك… والثانية مخبّأة خلف العمود.',
+    hint2: 'لفّ الكاميرا، اسحب الكرة الخلفية وادمجها مع الكرة الأمامية.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.8, 8.6], [0, 0.9, 0]);
+      engine.addFloor(7.5, '#ede9fe');
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 2.2, 16), mat('#475569', 0.7));
+      pillar.position.set(0, 1.1, 0);
+      engine.levelGroup.add(pillar);
+      const a = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), mat('#0ea5e9', 0.2));
+      a.position.set(0, 0.32, 1.6);
+      a.userData = { dragPlane: 'xz', lockY: 0.32 };
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), mat('#f43f5e', 0.2));
+      b.position.set(0, 0.32, -1.6);
+      b.userData = { dragPlane: 'xz', lockY: 0.32 };
+      engine.levelGroup.add(a, b);
+      let done = false;
+      return {
+        draggables: [a, b],
+        onDragMove() {
+          if (!done && a.position.distanceTo(b.position) < 0.85) {
+            done = true;
+            api.sfx.merge();
+            api.win('عبقرية مطلقة! دمجتهم رغم العمود.');
+          }
+        },
+      };
+    },
+  },
+
+  // 30. Ultimate Boss: Drag [[تاج]] onto the hidden golden throne behind the monolith
+  {
+    id: 30,
+    title: 'المستحيل الأخير 👑',
+    question: 'ضع [[تاج]] الملك في مكانه السري لتُنهي اللعبة!',
+    subText: 'أصعب لغز في اللعبة كلها… بالتوفيق!',
+    hint1: 'لا تبحث أمامك، فالمكان الحقيقي خلف الجدار.',
+    hint2: 'لفّ خلف الحاجز، ثم اسحب كلمة [[تاج]] فوق المكعب الذهبي الصغير.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.6, 8.8], [0, 1.4, 0]);
+      engine.addFloor(8.0, '#0f172a');
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 1.0), mat('#1e293b', 0.35));
+      wall.position.set(0, 1.6, 0);
+      engine.levelGroup.add(wall);
+      const throne = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), mat('#facc15', 0.15, 0.9));
+      throne.position.set(0.6, 0.45, -1.35);
+      engine.levelGroup.add(throne);
+      ensureNotBuried(throne, [wall], new THREE.Vector3(0, 0, -1), 0.25);
+      return {
+        clickables: [wall, throne],
+        dropTargets: [throne, wall],
+        onTap() {
+          api.wrong('الضغط مش هيكفي… هات التاج من السؤال!');
+        },
+        onWordDrop(word, target) {
+          if (word === 'تاج' && target === throne) {
+            throne.scale.setScalar(2.2);
+            api.win('أسطورة الأساطير! ختمت الـ 30 مرحلة بالكامل 👑🏆');
+            return true;
+          }
+          api.wrong('اسحب كلمة «تاج» فوق المكعب الذهبي اللي ورا!');
+          return false;
         },
       };
     },

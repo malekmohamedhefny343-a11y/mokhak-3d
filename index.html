@@ -3,187 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f7f1e3" />
-  <meta name="description" content="مخّك 3D - لعبة ألغاز خادعة ثلاثية الأبعاد باللغة العربية بأسلوب Brain Test مع تحدي لغز اليوم المتجدد يوميًا" />
-  <title>مخّك 3D — ألغاز خادعة ثلاثية الأبعاد</title>
+  <meta name="theme-color" content="#FDFDFB" />
+  <title>مخّك — ألغاز ذكية وخادعة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/styles.css" />
+  <!-- Adsterra Script -->
   <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8edb65e7e817e57178bf67d1444ca2d2"></script>
 </head>
 <body>
-  <div id="app">
-    <!-- Three.js Canvas Container -->
-    <div id="canvas-wrap" aria-label="ساحة اللغز ثلاثية الأبعاد"></div>
+  <div class="app-shell" id="app-shell">
+    <!-- Home Screen -->
+    <section id="screen-home" class="screen screen-home">
+      <button id="home-sound-btn" class="circle-btn blue corner-sound" aria-label="الصوت">
+        <span class="sound-icon">🔊</span>
+      </button>
 
-    <!-- Top HUD -->
-    <header class="hud-top">
-      <div class="hud-group">
-        <button id="btn-menu" class="icon-btn" title="القائمة الرئيسية" aria-label="القائمة الرئيسية">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-        <div class="level-badge" id="level-badge">
-          <span class="badge-label" id="badge-mode">مرحلة</span>
-          <span class="badge-num" id="badge-num">1</span>
-        </div>
+      <div class="logo-wrap">
+        <svg class="logo-mascot" viewBox="0 0 180 150" width="160" height="134" aria-hidden="true">
+          <!-- Glowing Bulb -->
+          <g transform="translate(90, 26)">
+            <path d="M0 -24 V-18 M-18 -14 L-13 -10 M18 -14 L13 -10 M-23 4 H-17 M23 4 H17" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="0" cy="4" r="16" fill="#FFD23F" stroke="#232323" stroke-width="4"/>
+            <rect x="-7" y="18" width="14" height="8" rx="3" fill="#CBD5E1" stroke="#232323" stroke-width="3.5"/>
+          </g>
+          <!-- Smiling Brain -->
+          <g transform="translate(90, 96)">
+            <path d="M-48 8 C-56 -20 -34 -42 -10 -36 C-4 -46 18 -46 24 -35 C46 -38 58 -14 48 10 C54 28 36 42 16 38 C6 45 -14 45 -22 36 C-42 40 -54 26 -48 8 Z" fill="#F9A8D4" stroke="#232323" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M-24 -16 C-12 -10 -8 2 -16 12 M18 -18 C8 -8 10 6 20 14 M-4 -30 V32" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+            <ellipse cx="-16" cy="-4" rx="5" ry="7" fill="#232323"/>
+            <ellipse cx="16" cy="-4" rx="5" ry="7" fill="#232323"/>
+            <circle cx="-14" cy="-6" r="2" fill="#FFFFFF"/>
+            <circle cx="18" cy="-6" r="2" fill="#FFFFFF"/>
+            <path d="M-12 16 Q0 28 12 16" fill="none" stroke="#232323" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="-27" cy="8" r="5" fill="#F43F5E" opacity="0.35"/>
+            <circle cx="27" cy="8" r="5" fill="#F43F5E" opacity="0.35"/>
+          </g>
+        </svg>
+        <h1 class="game-title">مخّك</h1>
+        <p class="game-tagline">ألغاز ذكية وخادعة — فكّر برّه الصندوق!</p>
       </div>
 
-      <div class="hud-group">
-        <div class="stat-pill" title="عدد المحاولات">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
-          <span id="attempts-count">0</span>
-        </div>
-        <button id="btn-daily-quick" class="daily-pill" title="لغز اليوم" aria-label="لغز اليوم">
-          <span>🔥</span>
-          <span id="streak-mini">0</span>
-        </button>
-        <button id="btn-sound" class="icon-btn" title="الصوت" aria-label="تبديل الصوت">
-          <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
+      <div class="home-actions">
+        <button id="btn-start" class="chunky-btn green big">ابدأ اللعب</button>
+        <button id="btn-levels" class="chunky-btn blue">المراحل</button>
       </div>
-    </header>
-
-    <!-- Question Bar (supports draggable words!) -->
-    <section class="question-card" id="question-card" aria-live="polite">
-      <p id="question-text" class="question-text"></p>
-      <div id="question-sub" class="question-sub hidden"></div>
     </section>
 
-    <!-- Toast / Feedback -->
-    <div id="toast" class="toast hidden" role="status" aria-live="assertive"></div>
-
-    <!-- Bottom Controls -->
-    <footer class="hud-bottom">
-      <button id="btn-restart" class="action-btn secondary" title="إعادة المرحلة">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-        <span>إعادة</span>
-      </button>
-
-      <div class="camera-tip" id="camera-tip">اسحب للتدوير • قرّب للتكبير</div>
-
-      <button id="btn-hint" class="action-btn hint" title="تلميح">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-        <span id="hint-btn-label">تلميح</span>
-      </button>
-    </footer>
-
-    <!-- Subtle, non-intrusive bottom ad placeholder (AdMob-ready hook) -->
-    <div id="ad-banner" class="ad-banner">
-      <span class="ad-tag">إعلان</span>
-      <span class="ad-copy">مساحة إعلانية خفيفة — يمكن ربطها بـ AdMob لاحقًا</span>
-      <button id="btn-close-ad" class="ad-close" title="إخفاء">×</button>
-    </div>
-
-    <!-- Start / Menu Overlay -->
-    <div id="screen-menu" class="overlay">
-      <div class="modal-card menu-card">
-        <div class="logo-badge">🧠</div>
-        <h1 class="game-title">مخّك <span>3D</span></h1>
-        <p class="game-subtitle">ألغاز خادعة ثلاثية الأبعاد — لا تثق بعينك من أول نظرة!</p>
-
-        <div class="menu-actions">
-          <button id="btn-play" class="primary-btn large">
-            <span>ابدأ اللعب</span>
-            <span class="btn-sub" id="continue-label">المرحلة 1</span>
-          </button>
-
-          <button id="btn-open-daily" class="daily-btn large">
-            <div class="daily-btn-row">
-              <span>📅 لغز اليوم</span>
-              <span class="daily-date" id="menu-daily-date"></span>
-            </div>
-            <div class="daily-meta">
-              <span id="menu-daily-status">متاح الآن</span>
-              <span>•</span>
-              <span>سلسلة: <strong id="menu-streak">0</strong> 🔥</span>
-            </div>
-          </button>
-
-          <button id="btn-open-levels" class="secondary-btn">اختر المرحلة (30 مرحلة)</button>
-        </div>
-
-        <div class="menu-footer-note">
-          <span>يتجدد «لغز اليوم» تلقائيًا منتصف الليل بدون إنترنت</span>
-        </div>
+    <!-- Levels Select Screen -->
+    <section id="screen-levels" class="screen screen-levels hidden">
+      <div class="top-bar">
+        <button id="btn-levels-back" class="circle-btn blue" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <div class="level-pill">المراحل</div>
+        <div style="width:46px"></div>
       </div>
-    </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </section>
 
-    <!-- Levels Grid Overlay -->
-    <div id="screen-levels" class="overlay hidden">
-      <div class="modal-card levels-card">
-        <div class="modal-header">
-          <h2>المراحل</h2>
-          <button class="close-btn" data-close="screen-levels" aria-label="إغلاق">×</button>
+    <!-- Gameplay Screen -->
+    <section id="screen-game" class="screen screen-game hidden">
+      <header class="top-bar" id="top-bar">
+        <button id="btn-back" class="circle-btn blue" aria-label="قائمة المراحل">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <div id="level-badge" class="level-pill">المرحلة 1</div>
+
+        <div class="top-left-group">
+          <button id="btn-restart" class="circle-btn orange" aria-label="إعادة المرحلة">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button id="btn-sound" class="circle-btn blue" aria-label="الصوت">
+            <span class="sound-icon">🔊</span>
+          </button>
         </div>
-        <div id="levels-grid" class="levels-grid"></div>
+      </header>
+
+      <!-- Question Area (every word is an independent DOM element) -->
+      <div class="question-area" id="question-area">
+        <div id="question-words" class="question-words"></div>
       </div>
-    </div>
+
+      <!-- Free Interactive Stage (~65% height) -->
+      <main id="stage" class="stage" aria-label="مساحة اللغز"></main>
+
+      <!-- Bottom Bar -->
+      <footer class="bottom-bar">
+        <button id="btn-hint" class="chunky-btn green icon-pill" aria-label="تلميح">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFD23F" stroke="#232323" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>تلميح</span>
+        </button>
+
+        <button id="btn-skip" class="chunky-btn orange icon-pill" aria-label="تخطي المرحلة">
+          <span>تخطي</span>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l-5-5 5-5"/><path d="M19 17l-5-5 5-5"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <!-- FX Layer (Wrong X, Big Checkmark, Confetti) -->
+    <div id="fx-layer" class="fx-layer"></div>
 
     <!-- Hint Modal -->
-    <div id="screen-hint" class="overlay hidden">
-      <div class="modal-card hint-card">
-        <div class="modal-header">
-          <h2 id="hint-title">تلميح</h2>
-          <button class="close-btn" data-close="screen-hint" aria-label="إغلاق">×</button>
-        </div>
-        <div class="hint-steps">
-          <div class="hint-box" id="hint-box-1">
-            <span class="hint-step-tag">تلميح 1 (غامض)</span>
-            <p id="hint-text-1"></p>
-          </div>
-          <div class="hint-box locked" id="hint-box-2">
-            <span class="hint-step-tag">تلميح 2 (أوضح)</span>
-            <p id="hint-text-2"></p>
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button id="btn-reveal-hint2" class="primary-btn">اكشف التلميح الثاني</button>
-          <button class="secondary-btn" data-close="screen-hint">حسناً، سأحاول</button>
-        </div>
+    <div id="modal-hint" class="modal hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-hint" aria-label="إغلاق">×</button>
+        <div class="modal-bulb">💡</div>
+        <h2>تلميح ذكي</h2>
+        <p id="hint-text" class="modal-text"></p>
+        <div id="solution-box" class="solution-box hidden"></div>
+        <button id="btn-show-solution" class="chunky-btn orange">اعرض الحل الكامل (0/3 إعلانات)</button>
+        <button class="chunky-btn green" data-close="modal-hint">حسناً، سأحاول!</button>
       </div>
     </div>
 
     <!-- Win Modal -->
-    <div id="screen-win" class="overlay hidden">
+    <div id="modal-win" class="modal hidden">
       <div class="modal-card win-card">
-        <div class="win-icon">🎉</div>
-        <h2 id="win-title">عبقري!</h2>
-        <p id="win-message" class="win-message"></p>
-        <div class="win-stats">
-          <div class="win-stat">
-            <span class="win-stat-label">المحاولات</span>
-            <strong id="win-attempts">1</strong>
-          </div>
-          <div class="win-stat">
-            <span class="win-stat-label">التلميحات</span>
-            <strong id="win-hints">0</strong>
-          </div>
-          <div class="win-stat" id="win-streak-wrap">
-            <span class="win-stat-label">السلسلة</span>
-            <strong id="win-streak">1 🔥</strong>
-          </div>
+        <div class="modal-check">
+          <svg viewBox="0 0 80 80" width="76" height="76"><circle cx="40" cy="40" r="34" fill="#5BC550" stroke="#232323" stroke-width="5"/><path d="M24 41 L35 52 L57 29" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <div class="modal-actions">
-          <button id="btn-next" class="primary-btn large">المرحلة التالية</button>
-          <button id="btn-win-menu" class="secondary-btn">القائمة الرئيسية</button>
-        </div>
+        <h2>برافو عليك!</h2>
+        <p id="win-comment" class="modal-text"></p>
+        <button id="btn-next-level" class="chunky-btn green big">المرحلة التالية</button>
       </div>
     </div>
 
-    <!-- Rewarded Ad Simulation Modal (Optional, light, Brain Test-style) -->
-    <div id="screen-ad" class="overlay hidden">
-      <div class="modal-card ad-card">
-        <div class="ad-card-badge">إعلان تجريبي قصير</div>
-        <p>شاهد هذا الإعلان السريع لفتح التلميح الأوضح مجانًا</p>
-        <div class="ad-progress-track">
-          <div class="ad-progress-bar" id="ad-progress-bar"></div>
-        </div>
-        <span id="ad-countdown" class="ad-countdown">3 ثوانٍ...</span>
+    <!-- Ad Countdown Overlay -->
+    <div id="modal-ad" class="modal hidden">
+      <div class="modal-card">
+        <h2>جاري عرض الإعلان...</h2>
+        <p id="ad-timer-text" class="modal-text">3 ثوانٍ</p>
+        <div class="ad-bar-track"><div id="ad-bar-fill" class="ad-bar-fill"></div></div>
       </div>
     </div>
-
-    <!-- Floating drag ghost for draggable words -->
-    <div id="drag-ghost" class="drag-ghost hidden"></div>
   </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/app.js"></script>
 </body>
 </html>

@@ -1,56 +1,60 @@
-// Offline procedural sound effects using Web Audio API
+// Web Audio API procedural cartoon sound effects (100% offline)
 
-let audioCtx = null;
+let ctx = null;
 
-function getCtx() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    audioCtx = new Ctx();
+function ensureCtx() {
+  if (!ctx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    ctx = new AudioCtx();
   }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
   }
-  return audioCtx;
+  return ctx;
 }
 
-function playTone(freq, duration = 0.12, type = 'sine', gainVal = 0.12, delay = 0) {
-  const ctx = getCtx();
-  if (!ctx) return;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-  gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(ctx.currentTime + delay);
-  osc.stop(ctx.currentTime + delay + duration + 0.02);
+function tone(freq, dur = 0.1, type = 'sine', vol = 0.12, delay = 0, slideTo = null) {
+  const c = ensureCtx();
+  if (!c) return;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  const t = c.currentTime + delay;
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
 }
 
-export const sfx = {
+export const audio = {
   enabled: true,
   tap() {
     if (!this.enabled) return;
-    playTone(520, 0.07, 'triangle', 0.1);
+    tone(560, 0.06, 'triangle', 0.1, 0, 740);
+  },
+  drag() {
+    if (!this.enabled) return;
+    tone(320, 0.05, 'sine', 0.05, 0, 400);
   },
   wrong() {
     if (!this.enabled) return;
-    playTone(210, 0.14, 'sawtooth', 0.09, 0);
-    playTone(165, 0.2, 'sawtooth', 0.09, 0.1);
+    tone(220, 0.16, 'sawtooth', 0.1, 0, 140);
+    tone(160, 0.22, 'sawtooth', 0.1, 0.12, 110);
   },
-  merge() {
+  crack() {
     if (!this.enabled) return;
-    playTone(440, 0.1, 'triangle', 0.12, 0);
-    playTone(660, 0.15, 'triangle', 0.12, 0.08);
-    playTone(880, 0.18, 'sine', 0.12, 0.16);
+    tone(900, 0.05, 'square', 0.07, 0, 260);
   },
   win() {
     if (!this.enabled) return;
-    playTone(523.25, 0.14, 'triangle', 0.13, 0);
-    playTone(659.25, 0.14, 'triangle', 0.13, 0.1);
-    playTone(783.99, 0.16, 'triangle', 0.13, 0.2);
-    playTone(1046.5, 0.35, 'sine', 0.14, 0.3);
+    tone(523.25, 0.12, 'triangle', 0.14, 0);
+    tone(659.25, 0.12, 'triangle', 0.14, 0.1);
+    tone(783.99, 0.14, 'triangle', 0.14, 0.2);
+    tone(1046.5, 0.36, 'sine', 0.16, 0.3);
   },
 };

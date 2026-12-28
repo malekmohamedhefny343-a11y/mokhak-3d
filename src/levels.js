@@ -525,11 +525,428 @@ export const LEVELS = [
         onWordDrop(word, target) {
           if (word === 'مفتاح' && target === lock) {
             safe.rotation.y = Math.PI / 5;
-            api.win('مبروك! خلّصت الـ 10 مراحل وطلعت عبقري 3D!');
+            api.win('ممتاز! فتحت الخزنة، بس الجاي أصعب بكتير!');
             return true;
           }
           api.wrong('جرّب تودّي الكلمة للقفل اللي ورا!');
           return false;
+        },
+      };
+    },
+  },
+
+  // 11. Deceptive 3D block count (hidden row behind!)
+  {
+    id: 11,
+    title: 'كم مكعب في المشهد؟',
+    question: 'احسب عدد المكعبات بدقة… واضغط على الإجابة الصحيحة!',
+    hint1: 'لا تعدّ من زاوية واحدة، فيه حاجة مستخبية ورا.',
+    hint2: 'لفّ الكاميرا خلف الهرم هتلاقي مكعب إضافي مخفي… المجموع 5 مكعبات!',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.0, 8.8], [0, 1.0, 0]);
+      engine.addFloor(7.5, '#e0f2fe');
+
+      const blockGeo = new THREE.BoxGeometry(1.0, 1.0, 1.0);
+      const bMat = mat('#0284c7', 0.45);
+      // 4 visible front + 1 hidden right behind the middle-top
+      [[-1.05, 0.5, 0], [0, 0.5, 0], [1.05, 0.5, 0], [0, 1.52, 0], [0, 0.5, -1.05]].forEach(([x, y, z]) => {
+        const m = new THREE.Mesh(blockGeo, bMat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        engine.levelGroup.add(m);
+      });
+
+      const choices = [4, 5, 6];
+      const pads = choices.map((n, i) => {
+        const tex = createTextTexture(String(n), { bg: '#ffffff', color: '#0f172a', font: 'bold 72px Cairo, sans-serif' });
+        const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 1.1), new THREE.MeshStandardMaterial({ map: tex }));
+        p.position.set((i - 1) * 1.9, 0.3, 2.2);
+        p.userData.num = n;
+        engine.levelGroup.add(p);
+        return p;
+      });
+
+      return {
+        clickables: pads,
+        onTap(obj) {
+          if (obj.userData.num === 5) api.win('يا نجم! شفت المكعب الخامس اللي ورا.');
+          else api.wrong('بتعدّ من قدام بس؟ لفّ الكاميرا!');
+        },
+      };
+    },
+  },
+
+  // 12. Do NOT press the red button — drag it aside!
+  {
+    id: 12,
+    title: 'لا تضغط الأحمر!',
+    question: 'اضغط على الزرّ الأخضر للفوز فورًا.',
+    hint1: 'لو ضغطت الزر الأحمر هتخسر المحاولة.',
+    hint2: 'اسحب الزر الأحمر الضخم بعيدًا لتجد الزر الأخضر تحته!',
+    setup(engine, api) {
+      engine.resetCamera([0, 4.0, 7.2], [0, 0.5, 0]);
+      engine.addFloor(7.5, '#fee2e2');
+
+      const red = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.45, 28), mat('#ef4444', 0.3));
+      red.position.set(0, 0.28, 0);
+      red.castShadow = true;
+      red.userData = { dragPlane: 'xz', lockY: 0.28 };
+      engine.levelGroup.add(red);
+
+      const green = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.18, 22), mat('#22c55e', 0.25));
+      green.position.set(0, 0.09, 0);
+      engine.levelGroup.add(green);
+
+      return {
+        draggables: [red],
+        clickables: [red, green],
+        onTap(obj) {
+          if (obj === green) api.win('خبث عالي! سحبت الأحمر ولقيت الأخضر تحته.');
+          else api.wrong('قلتلك الزر الأخضر… ده أحمر!');
+        },
+      };
+    },
+  },
+
+  // 13. Drag word [[5]] onto the ? block
+  {
+    id: 13,
+    title: 'المعادلة الملعوبة',
+    question: 'حلّ المعادلة: 8 - 3 = ؟ (ضع [[5]] في مكانها الصحيح)',
+    subText: 'مش لازم تكتب… اسحب!',
+    hint1: 'الإجابة موجودة أمام عينك داخل السؤال نفسه.',
+    hint2: 'اسحب الرقم [[5]] من نص السؤال وأفلته فوق علامة الاستفهام (؟).',
+    setup(engine, api) {
+      engine.resetCamera([0, 2.8, 7.8], [0, 1.0, 0]);
+      engine.addFloor(7.5, '#fef9c3');
+
+      const eqTex = createTextTexture('8 - 3 =', { width: 384, height: 128, bg: '#ffffff', color: '#0f172a', font: 'bold 64px Cairo, sans-serif' });
+      const eq = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 0.4), new THREE.MeshStandardMaterial({ map: eqTex }));
+      eq.position.set(-0.8, 1.1, 0);
+      engine.levelGroup.add(eq);
+
+      const qTex = createTextTexture('؟', { bg: '#fde047', color: '#854d0e', font: 'bold 78px Cairo, sans-serif' });
+      const qBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.6), new THREE.MeshStandardMaterial({ map: qTex }));
+      qBox.position.set(1.5, 1.1, 0);
+      engine.levelGroup.add(qBox);
+
+      return {
+        clickables: [qBox, eq],
+        dropTargets: [qBox],
+        onTap() {
+          api.wrong('الضغط مش هيكتب الرقم… اسحبه!');
+        },
+        onWordDrop(word, target) {
+          if (word === '5' && target === qBox) {
+            api.win('سهلة عليك! بس اللي جاي أخبي.');
+            return true;
+          }
+          api.wrong();
+          return false;
+        },
+      };
+    },
+  },
+
+  // 14. Tiny hidden glowing orb behind a crate
+  {
+    id: 14,
+    title: 'المصباح المفقود',
+    question: 'اعثر على الكرة المضيئة الصغيرة جدًا خلف الصناديق!',
+    hint1: 'الصناديق تخفي شيئًا أصغر بكثير منها.',
+    hint2: 'لفّ الكاميرا وقرّب الزاوية الخلفية اليسرى لتضغط على الكرة الصفراء الصغيرة.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.2, 8.2], [0, 1.0, 0]);
+      engine.addFloor(7.5, '#cbd5e1');
+
+      const crates = [];
+      [[-1.3, 0.7, 0.2], [0.2, 0.9, -0.2], [1.4, 0.65, 0.4]].forEach(([x, h, z]) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(1.2, h * 2, 1.2), mat('#475569', 0.8));
+        c.position.set(x, h, z);
+        c.castShadow = true;
+        engine.levelGroup.add(c);
+        crates.push(c);
+      });
+
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), mat('#facc15', 0.1, 0.2));
+      orb.position.set(-1.35, 0.35, -0.95);
+      engine.levelGroup.add(orb);
+      ensureNotBuried(orb, crates, new THREE.Vector3(0, 0, -1), 0.18);
+
+      return {
+        clickables: [...crates, orb],
+        onTap(obj) {
+          if (obj === orb) api.win('تركيزك جبار! لقيتها في الظلام.');
+          else api.wrong('مجرد صندوق فاضي… لفّ الكاميرا!');
+        },
+      };
+    },
+  },
+
+  // 15. Balance the scale by dragging a hidden weight
+  {
+    id: 15,
+    title: 'الميزان المختل',
+    question: 'اجعل الميزان متوازنًا!',
+    hint1: 'تحتاج ثقلًا آخر… ليس ظاهرًا أمامك مباشرة.',
+    hint2: 'اسحب الكرة الحديدية الصغيرة المخبّأة خلف القاعدة وضعها على الكفة الفارغة.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.5, 8.5], [0, 1.2, 0]);
+      engine.addFloor(7.5, '#f1f5f9');
+
+      const base = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.3, 16), mat('#475569', 0.6));
+      base.position.set(0, 0.65, 0);
+      engine.levelGroup.add(base);
+
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.4), mat('#92400e', 0.7));
+      beam.position.set(0, 1.3, 0);
+      beam.rotation.z = 0.2;
+      engine.levelGroup.add(beam);
+
+      const heavyLeft = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), mat('#334155', 0.3, 0.7));
+      heavyLeft.position.set(-1.8, 1.32, 0);
+      engine.levelGroup.add(heavyLeft);
+
+      const targetZone = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 16), mat('#94a3b8', 0.6));
+      targetZone.position.set(1.8, 1.75, 0);
+      engine.levelGroup.add(targetZone);
+
+      const hiddenWeight = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), mat('#f59e0b', 0.2, 0.8));
+      hiddenWeight.position.set(0.1, 0.38, -1.65);
+      hiddenWeight.userData = { dragPlane: 'xz', lockY: 0.38 };
+      engine.levelGroup.add(hiddenWeight);
+      ensureNotBuried(hiddenWeight, [base], new THREE.Vector3(0, 0, -1), 0.25);
+
+      let balanced = false;
+
+      return {
+        draggables: [hiddenWeight],
+        clickables: [beam, heavyLeft],
+        onTap() {
+          if (!balanced) api.wrong('الميزان مائل… محتاج ثقل تاني!');
+        },
+        onDragMove(obj) {
+          if (!balanced && obj === hiddenWeight) {
+            const dx = Math.abs(hiddenWeight.position.x - 1.8);
+            const dz = Math.abs(hiddenWeight.position.z);
+            if (dx < 0.75 && dz < 0.9) {
+              balanced = true;
+              beam.rotation.z = 0;
+              hiddenWeight.position.set(1.8, 1.72, 0);
+              api.win('اتوزن الميزان! ذكاء عالي.');
+            }
+          }
+        },
+      };
+    },
+  },
+
+  // 16. Hidden real time on the back of a 3D clock cube
+  {
+    id: 16,
+    title: 'الساعة الكذّابة',
+    question: 'ما هو الوقت الحقيقي المخفي خلف الساعة؟',
+    hint1: 'الواجهة الأمامية مرسومة للخداع فقط.',
+    hint2: 'لفّ الكاميرا خلف المكعب لترى (09:00) ثم اضغط عليها بالأسفل.',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.1, 8.5], [0, 1.3, 0]);
+      engine.addFloor(7.5, '#f8fafc');
+
+      const fTex = createTextTexture('12:00', { bg: '#ffffff', color: '#475569', font: 'bold 60px Cairo, sans-serif' });
+      const bTex = createTextTexture('09:00', { bg: '#dcfce7', color: '#166534', font: 'bold 60px Cairo, sans-serif' });
+      const sMat = mat('#cbd5e1', 0.5);
+      const clock = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 0.8), [
+        sMat, sMat, sMat, sMat,
+        new THREE.MeshStandardMaterial({ map: fTex }),
+        new THREE.MeshStandardMaterial({ map: bTex }),
+      ]);
+      clock.position.set(0, 2.2, 0);
+      engine.levelGroup.add(clock);
+
+      const opts = ['12:00', '06:00', '09:00'];
+      const buttons = opts.map((t, i) => {
+        const tex = createTextTexture(t, { bg: '#e2e8f0', color: '#0f172a', font: 'bold 52px Cairo, sans-serif' });
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.75, 0.7), new THREE.MeshStandardMaterial({ map: tex }));
+        m.position.set((i - 1) * 2.0, 0.4, 1.6);
+        m.userData.time = t;
+        engine.levelGroup.add(m);
+        return m;
+      });
+
+      return {
+        clickables: buttons,
+        onTap(obj) {
+          if (obj.userData.time === '09:00') api.win('صح! ما اتخدعتش بالـ 12:00.');
+          else api.wrong('بتبص من قدام بس؟ لفّ الكاميرا ورا الساعة!');
+        },
+      };
+    },
+  },
+
+  // 17. Tap the unique upside-down / tilted number
+  {
+    id: 17,
+    title: 'المتمرد الوحيد',
+    question: 'أحد المكعبات يدور عكس الجميع… اضغط عليه بعد التركيز!',
+    hint1: 'كلهم يدورون في نفس الاتجاه ماعدا واحدًا.',
+    hint2: 'راقب اتجاه دوران المكعب الأوسط أو الأيمن ببطء.',
+    setup(engine, api) {
+      engine.resetCamera([0, 2.8, 8.2], [0, 1.1, 0]);
+      engine.addFloor(7.5, '#ede9fe');
+
+      const cubes = [];
+      const weirdIdx = 1;
+      [-2.2, 0, 2.2].forEach((x, i) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), mat('#6366f1', 0.4));
+        c.position.set(x, 1.15, 0);
+        c.castShadow = true;
+        engine.levelGroup.add(c);
+        cubes.push({ mesh: c, dir: i === weirdIdx ? -1 : 1 });
+      });
+
+      return {
+        clickables: cubes.map((c) => c.mesh),
+        onTap(obj) {
+          if (obj === cubes[weirdIdx].mesh) api.win('لاحظتها بسرعة! عكس الاتجاه فعلاً.');
+          else api.wrong('ده ماشي مع الجماعة… ركّز أكتر!');
+        },
+        onUpdate(dt) {
+          cubes.forEach((c) => {
+            c.mesh.rotation.y += dt * 1.1 * c.dir;
+          });
+        },
+      };
+    },
+  },
+
+  // 18. Drag the cage upward to free the golden star
+  {
+    id: 18,
+    title: 'حرّر النجمة!',
+    question: 'أخرج النجمة الذهبية من القفص واضغط عليها!',
+    hint1: 'لا يمكنك لمس النجمة طالما القفص فوقها.',
+    hint2: 'اسحب القفص نفسه بعيدًا ثم اضغط على النجمة!',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.0, 8.0], [0, 1.0, 0]);
+      engine.addFloor(7.5, '#fef3c7');
+
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), mat('#facc15', 0.15, 0.85));
+      star.position.set(0, 0.8, 0);
+      engine.levelGroup.add(star);
+
+      const cage = new THREE.Group();
+      cage.position.set(0, 1.0, 0);
+      cage.userData = { dragPlane: 'xz', lockY: 1.0 };
+      const barMat = mat('#334155', 0.4, 0.8);
+      [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]].forEach(([bx, bz]) => {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 10), barMat);
+        bar.position.set(bx, 0, bz);
+        cage.add(bar);
+      });
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.16, 1.55), barMat);
+      roof.position.y = 1.0;
+      cage.add(roof);
+      engine.levelGroup.add(cage);
+
+      return {
+        draggables: [cage],
+        clickables: [star],
+        onTap(obj) {
+          if (obj === star) {
+            if (cage.position.distanceTo(star.position) > 1.4) {
+              api.win('حرية! سحبت القفص وأنقذت النجمة.');
+            } else {
+              api.wrong('النجمة لسه محبوسة… اسحب القفص بعيد!');
+            }
+          }
+        },
+        onUpdate(_, t) {
+          star.rotation.y = t * 2;
+        },
+      };
+    },
+  },
+
+  // 19. Three decoy doors — tiny hidden trapdoor behind!
+  {
+    id: 19,
+    title: 'الباب الحقيقي',
+    question: 'الأبواب الثلاثة كلها خداع… أين المخرج الحقيقي؟',
+    hint1: 'كل باب ملوّن سيخدعك.',
+    hint2: 'لفّ الكاميرا خلف الجدار لتجد الفتحة الذهبية الصغيرة في الأرض!',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.0, 8.6], [0, 1.2, 0]);
+      engine.addFloor(7.5, '#e2e8f0');
+
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.6, 0.45), mat('#64748b', 0.8));
+      wall.position.set(0, 1.3, 0);
+      engine.levelGroup.add(wall);
+
+      const doors = [
+        { x: -1.8, c: '#ef4444' },
+        { x: 0, c: '#3b82f6' },
+        { x: 1.8, c: '#22c55e' },
+      ].map(({ x, c }) => {
+        const d = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.8, 0.14), mat(c, 0.5));
+        d.position.set(x, 0.9, 0.28);
+        engine.levelGroup.add(d);
+        return d;
+      });
+
+      const trapdoor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.95), mat('#facc15', 0.2, 0.8));
+      trapdoor.position.set(0, 0.08, -1.55);
+      engine.levelGroup.add(trapdoor);
+
+      return {
+        clickables: [...doors, trapdoor],
+        onTap(obj) {
+          if (obj === trapdoor) api.win('ذكي جدًا! لقيت المخرج السري ورا الجدار.');
+          else api.wrong('ده باب مزيف… دوّر ورا الجدار!');
+        },
+      };
+    },
+  },
+
+  // 20. Final Boss: Rotate behind + Drag word [[نور]] onto hidden crystal
+  {
+    id: 20,
+    title: 'الزعيم الأخير 👑',
+    question: 'أعد [[نور]] الحقيقة إلى البلورة المخفية!',
+    subText: 'تلميح أخير: الخدعة ليست من الأمام أبدًا.',
+    hint1: 'ستحتاج تدوير الكاميرا 180 درجة + استخدام كلمة من السؤال.',
+    hint2: 'لفّ خلف المسلة السوداء، ثم اسحب كلمة [[نور]] وأفلتها فوق البلورة الصغيرة!',
+    setup(engine, api) {
+      engine.resetCamera([0, 3.6, 8.6], [0, 1.5, 0]);
+      engine.addFloor(8.0, '#1e293b');
+
+      const monolith = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.6, 1.2), mat('#0f172a', 0.3, 0.6));
+      monolith.position.set(0, 1.8, 0);
+      monolith.castShadow = true;
+      engine.levelGroup.add(monolith);
+
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), mat('#38bdf8', 0.15, 0.8));
+      crystal.position.set(0, 1.1, -1.15);
+      engine.levelGroup.add(crystal);
+      ensureNotBuried(crystal, [monolith], new THREE.Vector3(0, 0, -1), 0.2);
+
+      return {
+        clickables: [monolith, crystal],
+        dropTargets: [crystal, monolith],
+        onTap() {
+          api.wrong('المسلة صامتة… هات الكلمة من السؤال وحطها ورا!');
+        },
+        onWordDrop(word, target) {
+          if (word === 'نور' && target === crystal) {
+            crystal.scale.setScalar(2.0);
+            crystal.material.color.set('#facc15');
+            api.win('أسطورة الألغاز! خلّصت الـ 20 مرحلة بالكامل 👑');
+            return true;
+          }
+          api.wrong('اسحب كلمة «نور» على البلورة اللي ورا المسلة!');
+          return false;
+        },
+        onUpdate(_, t) {
+          crystal.rotation.y = t * 2.2;
         },
       };
     },

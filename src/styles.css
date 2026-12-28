@@ -1,23 +1,23 @@
 :root {
-  --bg-top: #eef6ff;
-  --bg-bottom: #f8f0df;
-  --surface: rgba(255, 255, 255, 0.92);
+  --bg-top: #fffdf5;
+  --bg-bottom: #f6eed9;
+  --surface: #ffffff;
   --surface-solid: #ffffff;
-  --ink: #1e293b;
-  --ink-muted: #5b6b82;
-  --primary: #ff7a2f;
-  --primary-dark: #e05d14;
-  --accent: #0ea5e9;
-  --accent-dark: #0284c7;
-  --success: #16a34a;
-  --warning: #eab308;
-  --danger: #ef4444;
-  --border: rgba(30, 41, 59, 0.1);
-  --shadow-lg: 0 18px 40px rgba(30, 41, 59, 0.14);
-  --shadow-md: 0 8px 20px rgba(30, 41, 59, 0.1);
-  --radius-xl: 24px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
+  --ink: #2b2118;
+  --ink-muted: #6e5f50;
+  --primary: #ff9f1c;
+  --primary-dark: #d97706;
+  --accent: #2ec4b6;
+  --accent-dark: #159489;
+  --success: #22c55e;
+  --warning: #ffd166;
+  --danger: #ef476f;
+  --border: #2b2118;
+  --shadow-lg: 0 8px 0 rgba(43, 33, 24, 0.14);
+  --shadow-md: 0 5px 0 rgba(43, 33, 24, 0.12);
+  --radius-xl: 26px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
   --font-sans: "Cairo", "Tajawal", "Noto Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 

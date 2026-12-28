@@ -75,8 +75,8 @@ export class GameEngine {
   constructor(container) {
     this.container = container;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#eef6ff');
-    this.scene.fog = new THREE.Fog('#eef6ff', 18, 42);
+    this.scene.background = new THREE.Color('#fdf8ec');
+    this.scene.fog = new THREE.Fog('#fdf8ec', 18, 42);
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;

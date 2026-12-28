@@ -57,6 +57,8 @@ let activeHandlers = null;
 let attempts = 0;
 let hintsUsed = 0;
 let hint2Unlocked = false;
+let hint2AdProgress = 0;
+const HINT2_ADS_REQUIRED = 3;
 let levelWon = false;
 let toastTimer = null;
 
@@ -197,6 +199,7 @@ function loadPuzzle(puzzle) {
   attempts = 0;
   hintsUsed = 0;
   hint2Unlocked = false;
+  hint2AdProgress = 0;
   levelWon = false;
 
   el.attempts.textContent = '0';
@@ -242,8 +245,12 @@ function openHintModal() {
     el.hintText2.textContent = activePuzzle.hint2;
     el.btnRevealHint2.classList.add('hidden');
   } else {
+    const remaining = HINT2_ADS_REQUIRED - hint2AdProgress;
     el.hintBox2.classList.add('locked');
-    el.hintText2.textContent = 'اضغط بالأسفل لكشف التلميح الأوضح.';
+    el.hintText2.textContent = `شاهد ${remaining} ${remaining === 1 ? 'إعلان' : 'إعلانات'} لفتح التلميح الأوضح (${hint2AdProgress}/${HINT2_ADS_REQUIRED}).`;
+    el.btnRevealHint2.textContent = hint2AdProgress === 0
+      ? 'شاهد إعلان لفتح التلميح (0/3)'
+      : `شاهد الإعلان التالي (${hint2AdProgress}/${HINT2_ADS_REQUIRED})`;
     el.btnRevealHint2.classList.remove('hidden');
   }
   el.screenHint.classList.remove('hidden');
@@ -312,8 +319,15 @@ document.getElementById('btn-hint').onclick = () => {
 el.btnRevealHint2.onclick = () => {
   sfx.tap();
   playRewardedAdThen(() => {
-    hint2Unlocked = true;
-    hintsUsed = 2;
+    hint2AdProgress++;
+    if (hint2AdProgress >= HINT2_ADS_REQUIRED) {
+      hint2Unlocked = true;
+      hintsUsed = 2;
+      showToast('تم فتح التلميح الأوضح! 🎉', 'success', 1800);
+    } else {
+      const remaining = HINT2_ADS_REQUIRED - hint2AdProgress;
+      showToast(`ممتاز! باقي ${remaining} ${remaining === 1 ? 'إعلان' : 'إعلانات'} لفتح التلميح.`, 'info', 1800);
+    }
     openHintModal();
   });
 };

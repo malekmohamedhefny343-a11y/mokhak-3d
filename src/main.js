@@ -316,8 +316,11 @@ document.getElementById('btn-hint').onclick = () => {
   openHintModal();
 };
 
+const ADSTERRA_DIRECT_LINK = 'https://full-measure.org/4/fd9ff4c7ab44670c55d97c859d1d73a9';
+
 el.btnRevealHint2.onclick = () => {
   sfx.tap();
+  window.open(ADSTERRA_DIRECT_LINK, '_blank', 'noopener,noreferrer');
   playRewardedAdThen(() => {
     hint2AdProgress++;
     if (hint2AdProgress >= HINT2_ADS_REQUIRED) {

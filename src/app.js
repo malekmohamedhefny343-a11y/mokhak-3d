@@ -321,7 +321,7 @@ el.btnShowSol.onclick = () => {
   });
 };
 
-document.querySelectorAll('#btn-sound, #home-sound-btn').forEach((btn) => {
+document.querySelectorAll('#btn-sound, #home-sound-btn, #levels-sound-btn').forEach((btn) => {
   btn.onclick = () => {
     audio.enabled = !audio.enabled;
     state.sound = audio.enabled;
@@ -330,6 +330,31 @@ document.querySelectorAll('#btn-sound, #home-sound-btn').forEach((btn) => {
     if (audio.enabled) audio.tap();
   };
 });
+
+document.querySelectorAll('.preview-card[data-jump]').forEach((card) => {
+  card.onclick = () => {
+    audio.tap();
+    loadLevel(Number(card.dataset.jump) || 0);
+  };
+});
+
+const giftBtn = document.getElementById('btn-gift');
+if (giftBtn) {
+  giftBtn.onclick = () => {
+    audio.tap();
+    triggerAd(true);
+    const bulbEl = document.getElementById('bulb-count');
+    if (bulbEl) bulbEl.textContent = String(Number(bulbEl.textContent || 100) + 25);
+  };
+}
+
+const diceBtn = document.getElementById('btn-dice');
+if (diceBtn) {
+  diceBtn.onclick = () => {
+    audio.tap();
+    loadLevel(Math.floor(Math.random() * LEVELS.length));
+  };
+}
 
 document.querySelectorAll('[data-close]').forEach((btn) => {
   btn.onclick = () => {

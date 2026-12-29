@@ -1,15 +1,33 @@
 import { LEVELS } from './levels.js';
 import { audio } from './audio.js';
+import { Capacitor } from '@capacitor/core';
+import { AdMob } from '@capacitor-community/admob';
 
 const STORAGE_KEY = 'mokhak_2d_progress_v1';
 const ADSTERRA_DIRECT_LINK = 'https://full-measure.org/4/fd9ff4c7ab44670c55d97c859d1d73a9';
+const ADMOB_REWARDED_ID = 'ca-app-pub-2778689520829977/5585546626';
 const ADS_FOR_SOLUTION = 3;
 
+const isNativeAndroid = Capacitor.isNativePlatform();
+if (isNativeAndroid) {
+  AdMob.initialize({ initializeForTesting: false }).catch(() => {});
+}
+
 let lastAdTime = 0;
-function triggerAd(force = false) {
+async function triggerAd(force = false) {
   const now = Date.now();
   if (!force && now - lastAdTime < 10000) return;
   lastAdTime = now;
+
+  if (isNativeAndroid) {
+    try {
+      await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID });
+      await AdMob.showRewardVideoAd();
+      return;
+    } catch {
+      // Fallback if ad fails to load
+    }
+  }
   window.open(ADSTERRA_DIRECT_LINK, '_blank', 'noopener,noreferrer');
 }
 

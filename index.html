@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FDFDFB" />
+  <meta name="theme-color" content="#F2D8B3" />
   <title>مخّك — ألغاز ذكية وخادعة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,98 +13,139 @@
   <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/8edb65e7e817e57178bf67d1444ca2d2"></script>
 </head>
 <body>
-  <div class="app-shell" id="app-shell">
+  <div class="wood-desk" id="app-shell">
     <!-- Home Screen -->
     <section id="screen-home" class="screen screen-home">
-      <button id="home-sound-btn" class="circle-btn blue corner-sound" aria-label="الصوت">
-        <span class="sound-icon">🔊</span>
-      </button>
-
-      <div class="logo-wrap">
-        <svg class="logo-mascot" viewBox="0 0 180 150" width="160" height="134" aria-hidden="true">
-          <!-- Glowing Bulb -->
-          <g transform="translate(90, 26)">
-            <path d="M0 -24 V-18 M-18 -14 L-13 -10 M18 -14 L13 -10 M-23 4 H-17 M23 4 H17" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="0" cy="4" r="16" fill="#FFD23F" stroke="#232323" stroke-width="4"/>
-            <rect x="-7" y="18" width="14" height="8" rx="3" fill="#CBD5E1" stroke="#232323" stroke-width="3.5"/>
-          </g>
-          <!-- Smiling Brain -->
-          <g transform="translate(90, 96)">
-            <path d="M-48 8 C-56 -20 -34 -42 -10 -36 C-4 -46 18 -46 24 -35 C46 -38 58 -14 48 10 C54 28 36 42 16 38 C6 45 -14 45 -22 36 C-42 40 -54 26 -48 8 Z" fill="#F9A8D4" stroke="#232323" stroke-width="4.5" stroke-linejoin="round"/>
-            <path d="M-24 -16 C-12 -10 -8 2 -16 12 M18 -18 C8 -8 10 6 20 14 M-4 -30 V32" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
-            <ellipse cx="-16" cy="-4" rx="5" ry="7" fill="#232323"/>
-            <ellipse cx="16" cy="-4" rx="5" ry="7" fill="#232323"/>
-            <circle cx="-14" cy="-6" r="2" fill="#FFFFFF"/>
-            <circle cx="18" cy="-6" r="2" fill="#FFFFFF"/>
-            <path d="M-12 16 Q0 28 12 16" fill="none" stroke="#232323" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="-27" cy="8" r="5" fill="#F43F5E" opacity="0.35"/>
-            <circle cx="27" cy="8" r="5" fill="#F43F5E" opacity="0.35"/>
-          </g>
+      <div class="home-header">
+        <svg class="logo-brain" viewBox="0 0 180 120" width="150" height="100" aria-hidden="true">
+          <path d="M44 78 C32 52 50 26 74 32 C82 18 106 18 114 33 C136 28 150 52 138 78 C144 96 124 108 102 104 C92 112 72 112 64 102 C44 106 34 94 44 78 Z" fill="#F9A8D4" stroke="#1E1E1E" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M68 50 C78 58 82 70 74 82 M112 48 C102 58 104 72 114 82 M90 30 V96" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="74" cy="64" r="5" fill="#1E1E1E"/>
+          <circle cx="106" cy="64" r="5" fill="#1E1E1E"/>
+          <path d="M78 82 Q90 94 102 82" fill="none" stroke="#1E1E1E" stroke-width="3.6" stroke-linecap="round"/>
         </svg>
-        <h1 class="game-title">مخّك</h1>
-        <p class="game-tagline">ألغاز ذكية وخادعة — فكّر برّه الصندوق!</p>
+        <h1 class="home-logo">مخّك!</h1>
       </div>
 
-      <div class="home-actions">
-        <button id="btn-start" class="chunky-btn green big">ابدأ اللعب</button>
-        <button id="btn-levels" class="chunky-btn blue">المراحل</button>
+      <div class="preview-cards">
+        <button class="preview-card" data-jump="0">
+          <span class="preview-emoji">☕</span>
+          <small>المرحلة 1</small>
+        </button>
+        <button class="preview-card" data-jump="1">
+          <span class="preview-emoji">🔑</span>
+          <small>المرحلة 2</small>
+        </button>
+        <button class="preview-card" data-jump="2">
+          <span class="preview-emoji">🐦</span>
+          <small>المرحلة 3</small>
+        </button>
+      </div>
+
+      <div class="home-footer">
+        <button id="btn-start" class="lime-start-btn">ابدأ اللعب</button>
+        <button id="btn-levels" class="text-link-btn">المراحل (60 مرحلة)</button>
       </div>
     </section>
 
     <!-- Levels Select Screen -->
     <section id="screen-levels" class="screen screen-levels hidden">
-      <div class="top-bar">
-        <button id="btn-levels-back" class="circle-btn blue" aria-label="رجوع">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-        <div class="level-pill">المراحل</div>
-        <div style="width:46px"></div>
+      <div class="notepad">
+        <div class="spiral-rings" aria-hidden="true"></div>
+        <div class="yellow-bar">
+          <button id="btn-levels-back" class="hand-icon-btn" aria-label="رجوع">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6l8 8-8 8"/></svg>
+          </button>
+          <span class="bar-level-title">المراحل (60)</span>
+          <button id="levels-sound-btn" class="hand-icon-btn" aria-label="الصوت"><span class="sound-icon">🔊</span></button>
+        </div>
+        <div id="levels-grid" class="levels-grid"></div>
       </div>
-      <div id="levels-grid" class="levels-grid"></div>
     </section>
 
     <!-- Gameplay Screen -->
     <section id="screen-game" class="screen screen-game hidden">
-      <header class="top-bar" id="top-bar">
-        <button id="btn-back" class="circle-btn blue" aria-label="قائمة المراحل">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
+      <div class="notepad">
+        <!-- Spiral wire rings -->
+        <div class="spiral-rings" aria-hidden="true"></div>
 
-        <div id="level-badge" class="level-pill">المرحلة 1</div>
+        <!-- Yellow Top Bar -->
+        <header class="yellow-bar" id="top-bar">
+          <button id="btn-back" class="hand-icon-btn" aria-label="قائمة المراحل">
+            <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="14" r="4"/>
+              <path d="M14 3v3M14 22v3M3 14h3M22 14h3M6.2 6.2l2.1 2.1M19.7 19.7l2.1 2.1M21.8 6.2l-2.1 2.1M8.3 19.7l-2.1 2.1"/>
+            </svg>
+          </button>
 
-        <div class="top-left-group">
-          <button id="btn-restart" class="circle-btn orange" aria-label="إعادة المرحلة">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-          </button>
-          <button id="btn-sound" class="circle-btn blue" aria-label="الصوت">
-            <span class="sound-icon">🔊</span>
-          </button>
+          <div id="level-badge" class="bar-level-title">المرحلة 1</div>
+
+          <div class="bulb-counter" title="اللمبات المتاحة">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFD23F" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>
+            </svg>
+            <span id="bulb-count">100</span>
+          </div>
+        </header>
+
+        <!-- Question directly on ruled paper lines -->
+        <div class="question-area" id="question-area">
+          <div id="question-words" class="question-words"></div>
         </div>
-      </header>
 
-      <!-- Question Area (every word is an independent DOM element) -->
-      <div class="question-area" id="question-area">
-        <div id="question-words" class="question-words"></div>
+        <!-- Play Area -->
+        <main id="stage" class="stage" aria-label="مساحة اللغز"></main>
+
+        <!-- Hand-drawn Bottom Icon Bar -->
+        <footer class="bottom-icon-bar">
+          <button id="btn-hint" class="tool-btn" aria-label="تلميح">
+            <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#1E1E1E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13" cy="13" r="8" fill="#FFFDF5"/>
+              <path d="M19 19l7 7"/>
+              <circle cx="13" cy="13" r="3" fill="#FFD23F"/>
+            </svg>
+            <span class="tool-cost">-10</span>
+          </button>
+
+          <button id="btn-gift" class="tool-btn" aria-label="مكافأة يومية">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#1E1E1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="13" width="20" height="14" rx="2" fill="#FFD23F"/>
+              <rect x="4" y="9" width="24" height="5" rx="1.5" fill="#F7941D"/>
+              <path d="M16 9v18"/>
+              <path d="M16 9c-3-4-7-3-6 0M16 9c3-4 7-3 6 0"/>
+            </svg>
+          </button>
+
+          <button id="btn-dice" class="tool-btn" aria-label="مرحلة عشوائية">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#1E1E1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="22" height="22" rx="5" fill="#A855F7"/>
+              <circle cx="11" cy="11" r="1.8" fill="#fff"/>
+              <circle cx="21" cy="11" r="1.8" fill="#fff"/>
+              <circle cx="16" cy="16" r="1.8" fill="#fff"/>
+              <circle cx="11" cy="21" r="1.8" fill="#fff"/>
+              <circle cx="21" cy="21" r="1.8" fill="#fff"/>
+            </svg>
+          </button>
+
+          <button id="btn-restart" class="tool-btn" aria-label="إعادة المرحلة">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 16a10 10 0 1 0 3.2-7.3L6 12"/>
+              <path d="M6 6v6h6"/>
+            </svg>
+          </button>
+
+          <button id="btn-skip" class="tool-btn" aria-label="تخطي المرحلة">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 8l-7 8 7 8"/>
+              <path d="M23 8l-7 8 7 8"/>
+            </svg>
+            <span class="tool-cost">-50</span>
+          </button>
+        </footer>
       </div>
-
-      <!-- Free Interactive Stage (~65% height) -->
-      <main id="stage" class="stage" aria-label="مساحة اللغز"></main>
-
-      <!-- Bottom Bar -->
-      <footer class="bottom-bar">
-        <button id="btn-hint" class="chunky-btn green icon-pill" aria-label="تلميح">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFD23F" stroke="#232323" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-          <span>تلميح</span>
-        </button>
-
-        <button id="btn-skip" class="chunky-btn orange icon-pill" aria-label="تخطي المرحلة">
-          <span>تخطي</span>
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l-5-5 5-5"/><path d="M19 17l-5-5 5-5"/></svg>
-        </button>
-      </footer>
     </section>
 
-    <!-- FX Layer (Wrong X, Big Checkmark, Confetti) -->
+    <!-- FX Layer -->
     <div id="fx-layer" class="fx-layer"></div>
 
     <!-- Hint Modal -->
@@ -115,8 +156,8 @@
         <h2>تلميح ذكي</h2>
         <p id="hint-text" class="modal-text"></p>
         <div id="solution-box" class="solution-box hidden"></div>
-        <button id="btn-show-solution" class="chunky-btn orange">اعرض الحل الكامل (0/3 إعلانات)</button>
-        <button class="chunky-btn green" data-close="modal-hint">حسناً، سأحاول!</button>
+        <button id="btn-show-solution" class="lime-start-btn small">اعرض الحل الكامل (0/3 إعلانات)</button>
+        <button class="text-link-btn" data-close="modal-hint">حسناً، سأحاول</button>
       </div>
     </div>
 
@@ -124,11 +165,11 @@
     <div id="modal-win" class="modal hidden">
       <div class="modal-card win-card">
         <div class="modal-check">
-          <svg viewBox="0 0 80 80" width="76" height="76"><circle cx="40" cy="40" r="34" fill="#5BC550" stroke="#232323" stroke-width="5"/><path d="M24 41 L35 52 L57 29" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 80 80" width="72" height="72"><circle cx="40" cy="40" r="34" fill="#9EE44D" stroke="#1E1E1E" stroke-width="4.5"/><path d="M24 41 L35 52 L57 29" fill="none" stroke="#1E1E1E" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h2>برافو عليك!</h2>
         <p id="win-comment" class="modal-text"></p>
-        <button id="btn-next-level" class="chunky-btn green big">المرحلة التالية</button>
+        <button id="btn-next-level" class="lime-start-btn small">المرحلة التالية</button>
       </div>
     </div>
 

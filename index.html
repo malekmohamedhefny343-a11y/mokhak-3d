@@ -33,6 +33,7 @@
       <div class="home-actions">
         <button id="btn-start" class="btn-pill green big">ابدأ اللعب</button>
         <button id="btn-levels" class="btn-pill blue">المراحل (60)</button>
+        <a href="./privacy-policy.html" target="_blank" rel="noopener noreferrer" style="color:#475569;font-weight:700;font-size:0.9rem;text-decoration:underline;margin-top:4px;">سياسة الخصوصية</a>
       </div>
     </section>
 
@@ -117,7 +118,24 @@
         <p id="hint-text" class="modal-text"></p>
         <div id="solution-box" class="solution-box hidden"></div>
         <button id="btn-show-solution" class="btn-pill orange">اعرض الحل الكامل (0/3)</button>
+        <button id="btn-open-ai" class="btn-pill blue">🤖 اسأل المساعد الذكي (بإعلان)</button>
         <button class="btn-pill green" data-close="modal-hint">فهمت</button>
+      </div>
+    </div>
+
+    <!-- AI Chat Modal (Unlocked with Rewarded Ad) -->
+    <div id="modal-ai-chat" class="modal hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-ai-chat" aria-label="إغلاق">×</button>
+        <div class="modal-bulb">🤖</div>
+        <h2>المساعد الذكي</h2>
+        <div id="ai-chat-log" style="max-height:170px;overflow-y:auto;text-align:right;background:#FBF9F2;border:2px solid #2B2B2B;border-radius:12px;padding:10px;font-size:0.92rem;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#E0F2FE;padding:7px 10px;border-radius:10px;font-weight:700;">أهلًا! اسألني عن المرحلة الحالية وهساعدك بعد ما تشوف إعلان قصير.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="ai-chat-input" type="text" placeholder="اكتب سؤالك هنا..." style="flex:1;padding:10px 12px;border:2px solid #2B2B2B;border-radius:12px;font-family:inherit;font-size:0.95rem;" />
+          <button id="btn-ai-send" class="btn-pill green" style="padding:10px 16px;">إرسال 🎬</button>
+        </div>
       </div>
     </div>
 

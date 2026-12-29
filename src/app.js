@@ -437,3 +437,52 @@ window.verifyAllLevels = function verifyAllLevels() {
   console.log(`verifyAllLevels: ${results.length - failed.length}/${results.length} passed`, failed);
   return { total: results.length, passed: results.length - failed.length, failed };
 };
+
+// ===== AI Helper Chat (Unlocked with Rewarded Ad, 100% offline) =====
+const btnOpenAi = document.getElementById('btn-open-ai');
+const modalAi = document.getElementById('modal-ai-chat');
+const aiLog = document.getElementById('ai-chat-log');
+const aiInput = document.getElementById('ai-chat-input');
+const btnAiSend = document.getElementById('btn-ai-send');
+
+function appendAiMsg(text, isUser = false) {
+  if (!aiLog) return;
+  const bubble = document.createElement('div');
+  bubble.style.cssText = isUser
+    ? 'background:#DCFCE7;padding:7px 10px;border-radius:10px;font-weight:700;align-self:flex-start;'
+    : 'background:#E0F2FE;padding:7px 10px;border-radius:10px;font-weight:700;align-self:flex-end;';
+  bubble.textContent = text;
+  aiLog.appendChild(bubble);
+  aiLog.scrollTop = aiLog.scrollHeight;
+}
+
+if (btnOpenAi && modalAi) {
+  btnOpenAi.onclick = () => {
+    audio.tap();
+    el.modalHint.classList.add('hidden');
+    modalAi.classList.remove('hidden');
+  };
+}
+
+if (btnAiSend && aiInput) {
+  const sendAi = () => {
+    const q = aiInput.value.trim() || 'ساعدني في المرحلة';
+    aiInput.value = '';
+    appendAiMsg(q, true);
+    modalAi.classList.add('hidden');
+    AdManager.showRewarded(() => {
+      modalAi.classList.remove('hidden');
+      const lvl = LEVELS[activeIdx];
+      const wantsFull = /حل|الاجاب|الإجاب|كامل|خطوه|خطوة/.test(q);
+      const reply = wantsFull
+        ? `المرحلة ${lvl.id} — الحل الكامل: ${lvl.solution}`
+        : `المرحلة ${lvl.id} — تلميح ذكي: ${lvl.hint}`;
+      appendAiMsg(reply, false);
+      audio.win();
+    });
+  };
+  btnAiSend.onclick = sendAi;
+  aiInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendAi();
+  });
+}

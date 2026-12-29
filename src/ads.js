@@ -4,7 +4,7 @@ import { AdMob } from '@capacitor-community/admob';
 /**
  * Toggle this single variable to switch between Test Simulation Mode and Real AdMob.
  */
-export const USE_TEST_MODE = true;
+export const USE_TEST_MODE = false;
 export const INTERSTITIAL_EVERY_N_LEVELS = 4;
 
 export const ADMOB_IDS = {

@@ -128,10 +128,15 @@ function spawnConfetti() {
   }
 }
 
-function isOverlapping(a, b) {
+function isOverlapping(a, b, pad = 20) {
   const ra = a.getBoundingClientRect();
   const rb = b.getBoundingClientRect();
-  return !(ra.right < rb.left || ra.left > rb.right || ra.bottom < rb.top || ra.top > rb.bottom);
+  return !(
+    ra.right + pad < rb.left ||
+    ra.left - pad > rb.right ||
+    ra.bottom + pad < rb.top ||
+    ra.top - pad > rb.bottom
+  );
 }
 
 function makeDraggable(node, { onStart, onMove, onEnd } = {}) {
@@ -177,7 +182,7 @@ function makeDraggable(node, { onStart, onMove, onEnd } = {}) {
 }
 
 function resetBadge() {
-  el.badge.className = 'level-pill';
+  el.badge.className = 'stage-pill';
   el.badge.removeAttribute('style');
   el.badge.textContent = `المرحلة ${activeIdx + 1}`;
 }
@@ -376,3 +381,38 @@ document.querySelectorAll('[data-close]').forEach((btn) => {
     document.getElementById(btn.dataset.close).classList.add('hidden');
   };
 });
+
+window.verifyAllLevels = function verifyAllLevels() {
+  const results = [];
+  const tempStage = document.createElement('div');
+  const dummyBadge = document.createElement('div');
+  const dummyCtx = {
+    audio: { tap() {}, drag() {}, wrong() {}, crack() {}, win() {} },
+    isOverlapping: () => false,
+    makeDraggable: () => {},
+    getQuestionWord: () => document.createElement('span'),
+    getLevelBadge: () => dummyBadge,
+    wrong: () => {},
+    win: () => {},
+  };
+
+  LEVELS.forEach((lvl) => {
+    tempStage.innerHTML = '';
+    const errors = [];
+    if (!lvl.question) errors.push('missing question');
+    if (!lvl.hint) errors.push('missing hint');
+    if (!lvl.solution) errors.push('missing solution');
+    if (!lvl.winText) errors.push('missing winText');
+    try {
+      lvl.render(tempStage, dummyCtx);
+      if (tempStage.children.length === 0) errors.push('empty stage');
+    } catch (e) {
+      errors.push(e.message);
+    }
+    results.push({ id: lvl.id, ok: errors.length === 0, errors });
+  });
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`verifyAllLevels: ${results.length - failed.length}/${results.length} passed`, failed);
+  return { total: results.length, passed: results.length - failed.length, failed };
+};

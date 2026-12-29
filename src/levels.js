@@ -628,22 +628,22 @@ function makeOddOneLevel(id, question, hint, solution, winText, count, targetIdx
 
         let inner = '';
         if (shape === 'star') {
-          const rot = isDiff ? 'transform="rotate(9 36 36)"' : '';
+          const rot = isDiff ? 'transform="rotate(22 36 36)"' : '';
           inner = `<g ${rot}><polygon points="36,6 44,25 65,27 49,40 54,60 36,49 18,60 23,40 7,27 28,25" fill="${color}" stroke="#232323" stroke-width="4"/></g>`;
         } else if (shape === 'smile') {
-          const mouth = isDiff ? 'M24 44 Q36 50 48 44' : 'M24 44 Q36 56 48 44';
+          const mouth = isDiff ? 'M24 48 Q36 40 48 48' : 'M24 44 Q36 56 48 44';
           inner = `<circle cx="36" cy="36" r="28" fill="${color}" stroke="#232323" stroke-width="4"/><circle cx="26" cy="29" r="3.5" fill="#232323"/><circle cx="46" cy="29" r="3.5" fill="#232323"/><path d="${mouth}" fill="none" stroke="#232323" stroke-width="4"/>`;
         } else if (shape === 'house') {
-          const win = isDiff ? '<rect x="30" y="42" width="12" height="10" rx="2" fill="#FDFDFB" stroke="#232323" stroke-width="3"/>' : '<rect x="30" y="40" width="12" height="12" rx="2" fill="#FFD23F" stroke="#232323" stroke-width="3"/>';
+          const win = isDiff ? '<rect x="30" y="40" width="12" height="12" rx="2" fill="#232323" stroke="#232323" stroke-width="3"/>' : '<rect x="30" y="40" width="12" height="12" rx="2" fill="#FFD23F" stroke="#232323" stroke-width="3"/>';
           inner = `<polygon points="36,10 10,32 62,32" fill="#ED4C4C" stroke="#232323" stroke-width="4"/><rect x="16" y="32" width="40" height="30" rx="4" fill="${color}" stroke="#232323" stroke-width="4"/>${win}`;
         } else if (shape === 'leaf') {
-          const stem = isDiff ? 'M36 62 V52' : 'M36 64 V50';
+          const stem = isDiff ? 'M36 64 V52 M36 58 L44 54' : 'M36 64 V50';
           inner = `<path d="M36 10 C16 20 14 44 36 56 C58 44 56 20 36 10 Z" fill="${color}" stroke="#232323" stroke-width="4"/><path d="${stem}" stroke="#232323" stroke-width="4"/><path d="M36 18 V50" stroke="#232323" stroke-width="2.5" opacity="0.5"/>`;
         } else if (shape === 'clock') {
-          const hand = isDiff ? 'M36 36 L48 28' : 'M36 36 L49 36';
+          const hand = isDiff ? 'M36 36 L24 24' : 'M36 36 L49 36';
           inner = `<circle cx="36" cy="36" r="27" fill="${color}" stroke="#232323" stroke-width="4"/><path d="M36 36 V18" stroke="#232323" stroke-width="4"/><path d="${hand}" stroke="#ED4C4C" stroke-width="4"/><circle cx="36" cy="36" r="3.5" fill="#232323"/>`;
         } else {
-          const dot = isDiff ? '' : '<circle cx="24" cy="24" r="3.5" fill="#FFFFFF" opacity="0.8"/>';
+          const dot = isDiff ? '' : '<circle cx="24" cy="24" r="5" fill="#FFFFFF" opacity="0.9"/>';
           inner = `<circle cx="36" cy="36" r="26" fill="${color}" stroke="#232323" stroke-width="4"/>${dot}`;
         }
 

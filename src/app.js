@@ -1,40 +1,17 @@
 import { LEVELS } from './levels.js';
 import { audio } from './audio.js';
-import { Capacitor } from '@capacitor/core';
-import { AdMob } from '@capacitor-community/admob';
+import { AdManager } from './ads.js';
 
 const STORAGE_KEY = 'mokhak_2d_progress_v1';
-const ADMOB_REWARDED_ID = 'ca-app-pub-2778689520829977/5585546626';
 const ADS_FOR_SOLUTION = 3;
-
-const isNativeAndroid = Capacitor.isNativePlatform();
-if (isNativeAndroid) {
-  AdMob.initialize({ initializeForTesting: false }).catch(() => {});
-}
-
-let lastAdTime = 0;
-async function triggerAd(force = false) {
-  const now = Date.now();
-  if (!force && now - lastAdTime < 10000) return;
-  lastAdTime = now;
-
-  if (isNativeAndroid) {
-    try {
-      await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARDED_ID });
-      await AdMob.showRewardVideoAd();
-    } catch {
-      // Ad failed to load
-    }
-  }
-}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { currentLevel: 1, solved: {}, sound: true };
-    return { currentLevel: 1, solved: {}, sound: true, ...JSON.parse(raw) };
+    if (!raw) return { currentLevel: 1, solved: {}, sound: true, bulbs: 100 };
+    return { currentLevel: 1, solved: {}, sound: true, bulbs: 100, ...JSON.parse(raw) };
   } catch {
-    return { currentLevel: 1, solved: {}, sound: true };
+    return { currentLevel: 1, solved: {}, sound: true, bulbs: 100 };
   }
 }
 
@@ -44,8 +21,18 @@ function saveState() {
   } catch {}
 }
 
+function addBulbs(amount) {
+  state.bulbs = (Number(state.bulbs) || 0) + amount;
+  saveState();
+  const elCount = document.getElementById('bulb-count');
+  if (elCount) elCount.textContent = String(state.bulbs);
+}
+
 const state = loadState();
 audio.enabled = state.sound !== false;
+AdManager.showBanner();
+const initBulbEl = document.getElementById('bulb-count');
+if (initBulbEl) initBulbEl.textContent = String(state.bulbs);
 
 const el = {
   shell: document.getElementById('app-shell'),
@@ -315,7 +302,6 @@ document.getElementById('btn-back').onclick = () => {
 };
 document.getElementById('btn-restart').onclick = () => {
   audio.tap();
-  triggerAd();
   loadLevel(activeIdx);
 };
 document.getElementById('btn-hint').onclick = () => {
@@ -324,22 +310,67 @@ document.getElementById('btn-hint').onclick = () => {
 };
 document.getElementById('btn-skip').onclick = () => {
   audio.tap();
-  triggerAd();
-  loadLevel((activeIdx + 1) % LEVELS.length);
+  AdManager.onLevelCompleted(() => {
+    loadLevel((activeIdx + 1) % LEVELS.length);
+  });
 };
 document.getElementById('btn-next-level').onclick = () => {
   audio.tap();
-  triggerAd();
-  loadLevel((activeIdx + 1) % LEVELS.length);
+  el.modalWin.classList.add('hidden');
+  AdManager.onLevelCompleted(() => {
+    loadLevel((activeIdx + 1) % LEVELS.length);
+  });
 };
 el.btnShowSol.onclick = () => {
   audio.tap();
-  triggerAd(true);
-  runAdCountdown(() => {
+  el.modalHint.classList.add('hidden');
+  AdManager.showRewarded(() => {
     solAdCount++;
     openHint();
   });
 };
+
+const rewardAdBtn = document.getElementById('btn-reward-ad');
+if (rewardAdBtn) {
+  rewardAdBtn.onclick = () => {
+    audio.tap();
+    AdManager.showRewarded(() => {
+      addBulbs(25);
+      audio.win();
+    });
+  };
+}
+
+const giftOpenBtn = document.getElementById('btn-gift-open');
+const modalGift = document.getElementById('modal-gift');
+if (giftOpenBtn && modalGift) {
+  giftOpenBtn.onclick = () => {
+    audio.tap();
+    modalGift.classList.remove('hidden');
+  };
+}
+
+const gift25Btn = document.getElementById('btn-gift-25');
+if (gift25Btn && modalGift) {
+  gift25Btn.onclick = () => {
+    audio.tap();
+    addBulbs(25);
+    modalGift.classList.add('hidden');
+    audio.win();
+  };
+}
+
+const gift50Btn = document.getElementById('btn-gift-50');
+if (gift50Btn && modalGift) {
+  gift50Btn.onclick = () => {
+    audio.tap();
+    modalGift.classList.add('hidden');
+    AdManager.showRewarded(() => {
+      addBulbs(50);
+      audio.win();
+    });
+  };
+}
 
 document.querySelectorAll('#btn-sound, #home-sound-btn, #levels-sound-btn').forEach((btn) => {
   btn.onclick = () => {
@@ -357,16 +388,6 @@ document.querySelectorAll('.preview-card[data-jump]').forEach((card) => {
     loadLevel(Number(card.dataset.jump) || 0);
   };
 });
-
-const giftBtn = document.getElementById('btn-gift');
-if (giftBtn) {
-  giftBtn.onclick = () => {
-    audio.tap();
-    triggerAd(true);
-    const bulbEl = document.getElementById('bulb-count');
-    if (bulbEl) bulbEl.textContent = String(Number(bulbEl.textContent || 100) + 25);
-  };
-}
 
 const diceBtn = document.getElementById('btn-dice');
 if (diceBtn) {

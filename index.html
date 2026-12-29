@@ -74,21 +74,36 @@
       <!-- Interactive Play Stage -->
       <main id="stage" class="stage" aria-label="مساحة اللغز"></main>
 
-      <!-- Simple 3-icon Bottom Bar -->
+      <!-- Bottom Bar with AD +25 Rewarded & Gift -->
       <footer class="bottom-bar">
         <button id="btn-hint" class="action-circle green" aria-label="تلميح">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="#FFFFFF" stroke="#2B2B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>
+        </button>
+
+        <button id="btn-gift-open" class="action-circle white" aria-label="صندوق الهدية">
+          <span style="font-size:1.35rem">🎁</span>
+        </button>
+
+        <button id="btn-reward-ad" class="ad-reward-btn" aria-label="شاهد إعلان واكسب 25 لمبة">
+          <span class="film-tag">AD</span>
+          <span class="reward-text">+25 💡</span>
         </button>
 
         <button id="btn-restart" class="action-circle white" aria-label="إعادة المحاولة">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2B2B2B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
 
         <button id="btn-skip" class="action-circle orange" aria-label="تخطي المرحلة">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l-5-5 5-5"/><path d="M19 17l-5-5 5-5"/></svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 17l-5-5 5-5"/><path d="M19 17l-5-5 5-5"/></svg>
         </button>
       </footer>
     </section>
+
+    <!-- Fixed Bottom Banner Ad Slot (56px, doesn't cover any buttons) -->
+    <div id="banner-ad-slot" class="banner-ad-slot hidden" aria-label="إعلان بانر">
+      <span class="banner-ad-tag">إعلان</span>
+      <span>مساحة إعلان بانر (AdMob Test Banner 56px)</span>
+    </div>
 
     <!-- FX Layer -->
     <div id="fx-layer" class="fx-layer"></div>
@@ -103,6 +118,18 @@
         <div id="solution-box" class="solution-box hidden"></div>
         <button id="btn-show-solution" class="btn-pill orange">اعرض الحل الكامل (0/3)</button>
         <button class="btn-pill green" data-close="modal-hint">فهمت</button>
+      </div>
+    </div>
+
+    <!-- Gift Reward Modal (25 instant / 50 with rewarded ad) -->
+    <div id="modal-gift" class="modal hidden">
+      <div class="modal-card">
+        <button class="modal-close" data-close="modal-gift" aria-label="إغلاق">×</button>
+        <div class="modal-bulb">🎁</div>
+        <h2>هدية مجانية!</h2>
+        <p class="modal-text">اختر مكافأتك من اللمبات الآن</p>
+        <button id="btn-gift-25" class="btn-pill gift-yellow">اجمع 25 💡</button>
+        <button id="btn-gift-50" class="btn-pill gift-lime">🎬 اجمع 50 💡</button>
       </div>
     </div>
 
@@ -121,9 +148,10 @@
     <!-- Ad Countdown Overlay -->
     <div id="modal-ad" class="modal hidden">
       <div class="modal-card">
-        <h2>جاري عرض الإعلان...</h2>
-        <p id="ad-timer-text" class="modal-text">3 ثوانٍ</p>
+        <h2 id="ad-modal-title">إعلان بمكافأة (تجريبي)</h2>
+        <p id="ad-timer-text" class="modal-text">5 ثوانٍ</p>
         <div class="ad-bar-track"><div id="ad-bar-fill" class="ad-bar-fill"></div></div>
+        <button id="btn-ad-close" class="btn-pill green hidden">إغلاق واستلام المكافأة</button>
       </div>
     </div>
   </div>
